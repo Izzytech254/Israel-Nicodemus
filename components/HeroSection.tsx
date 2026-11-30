@@ -5,6 +5,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PORTFOLIO_DATA } from '@/data/portfolio';
 import { usePrefersReducedMotion } from '@/hooks/useReducedMotion';
+import HeroLikeButton from './HeroLikeButton';
 import MagneticButton from './MagneticButton';
 import ResilientImage from './ResilientImage';
 
@@ -263,7 +264,7 @@ export default function HeroSection({ loaderDone }: HeroSectionProps) {
             {PORTFOLIO_DATA.hero.subcopy}
           </p>
 
-          <div className="hero-fade flex flex-wrap items-center gap-x-8 gap-y-5">
+          <div className="hero-fade flex flex-wrap items-center gap-x-6 gap-y-4 sm:gap-x-8">
             <MagneticButton
               label={PORTFOLIO_DATA.hero.primaryCta.label}
               hoverLabel={PORTFOLIO_DATA.hero.primaryCta.hoverLabel}
@@ -276,6 +277,7 @@ export default function HeroSection({ loaderDone }: HeroSectionProps) {
               href={PORTFOLIO_DATA.hero.secondaryCta.href}
               variant="outline"
             />
+            <HeroLikeButton />
           </div>
         </div>
       </div>
