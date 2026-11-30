@@ -125,6 +125,13 @@ export const PORTFOLIO_DATA = {
     alt: 'Looping anime battle energy clash backdrop',
   },
 
+  backgroundAudio: {
+    src: '/assets/aistudio/ORDINARY_-_Alex_Warren__Sax_Version__-_Enzo_Buonaurio_Sax_ae82075e.mp3',
+    title: 'Ordinary (Sax Version)',
+    artist: 'Enzo Buonaurio Sax',
+    genre: 'Instrumental Sax',
+  },
+
   hero: {
     kicker: 'ソフトウェア開発 · Software Engineer · @izzytech254 · Nairobi, Kenya',
     headlineLines: ['Israel K.', 'Nicodemus'],

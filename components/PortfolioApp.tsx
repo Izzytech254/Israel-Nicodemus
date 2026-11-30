@@ -3,6 +3,7 @@
 import { useCallback, useState } from 'react';
 import type { EventItem, ProjectItem } from '@/data/portfolio';
 import AboutSection from './AboutSection';
+import AmbientAudioPlayer from './AmbientAudioPlayer';
 import AnimeBackgroundVideo from './AnimeBackgroundVideo';
 import CompetitionsSection from './CompetitionsSection';
 import ContactSection from './ContactSection';
@@ -49,6 +50,7 @@ export default function PortfolioApp({
       <FilmGrainAndCursor />
       <PageLoader onComplete={handleLoaderComplete} />
       <Navbar />
+      <AmbientAudioPlayer pauseForMedia={Boolean(activeSelection?.event.video)} />
 
       <main className="relative z-10 bg-transparent">
         <HeroSection loaderDone={loaderDone} />
