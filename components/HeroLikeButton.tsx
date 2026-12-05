@@ -1,12 +1,27 @@
 'use client';
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import {
+  doc,
+  getDoc,
+  onSnapshot,
+  runTransaction,
+  serverTimestamp,
+} from 'firebase/firestore';
 import { motion } from 'framer-motion';
 import { Heart } from 'lucide-react';
 import { usePrefersReducedMotion } from '@/hooks/useReducedMotion';
+import {
+  getFirebaseServices,
+  handleFirestoreError,
+  OperationType,
+} from '@/lib/firebase';
+import type { FirebaseClientConfig } from '@/lib/firebase-server-config';
 
 const HERO_LIKED_KEY = 'izzytech254:hero-liked';
 const HERO_LIKED_EVENT = 'izzytech254-hero-liked-change';
+const VISITOR_ID_KEY = 'izzytech254:visitor-id';
+const VALID_VISITOR_ID_RE = /^[a-zA-Z0-9_-]{8,64}$/;
 
 function getLikedSnapshot(): boolean {
   if (typeof window === 'undefined') return false;
@@ -37,7 +52,30 @@ function setLikedStorage(liked: boolean) {
   }
 }
 
-export default function HeroLikeButton() {
+function getOrCreateVisitorId(): string {
+  if (typeof window === 'undefined') return 'visitor_anonymous_01';
+  try {
+    const existing = window.localStorage.getItem(VISITOR_ID_KEY);
+    if (existing && VALID_VISITOR_ID_RE.test(existing)) {
+      return existing;
+    }
+    const rawId =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID().replace(/-/g, '').slice(0, 24)
+        : `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
+    const nextId = `v_${rawId}`.slice(0, 32);
+    window.localStorage.setItem(VISITOR_ID_KEY, nextId);
+    return nextId;
+  } catch {
+    return 'visitor_anonymous_01';
+  }
+}
+
+export default function HeroLikeButton({
+  firebaseConfig = null,
+}: {
+  firebaseConfig?: FirebaseClientConfig | null;
+}) {
   const reducedMotion = usePrefersReducedMotion();
   const isLiked = useSyncExternalStore(
     subscribeLiked,
@@ -48,45 +86,154 @@ export default function HeroLikeButton() {
   const [count, setCount] = useState(0);
   const [isUpdating, setIsUpdating] = useState(false);
 
+  const hasFirebase = Boolean(
+    firebaseConfig?.apiKey && firebaseConfig?.projectId && firebaseConfig?.appId
+  );
+
   useEffect(() => {
-    let cancelled = false;
-    fetch('/api/likes', { cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!cancelled && typeof data?.count === 'number') {
-          setCount(Math.max(0, Math.floor(data.count)));
+    if (!hasFirebase || !firebaseConfig) {
+      let cancelled = false;
+      fetch('/api/likes', { cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (!cancelled && typeof data?.count === 'number') {
+            setCount(Math.max(0, Math.floor(data.count)));
+          }
+        })
+        .catch(() => undefined);
+
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    const { db } = getFirebaseServices(firebaseConfig);
+    const metricRef = doc(db, 'portfolioMetrics', 'hero');
+    const visitorId = getOrCreateVisitorId();
+    const likeRef = doc(db, 'portfolioLikes', visitorId);
+
+    const unsubscribe = onSnapshot(
+      metricRef,
+      (snapshot) => {
+        if (!snapshot.exists()) {
+          setCount(0);
+          return;
+        }
+        const rawCount = snapshot.data()?.count;
+        if (typeof rawCount === 'number' && Number.isFinite(rawCount)) {
+          setCount(Math.max(0, Math.floor(rawCount)));
+        }
+      },
+      (error) => {
+        handleFirestoreError(error, OperationType.GET, 'portfolioMetrics/hero');
+      }
+    );
+
+    void getDoc(likeRef)
+      .then((snap) => {
+        if (snap.exists()) {
+          setLikedStorage(true);
         }
       })
-      .catch(() => undefined);
+      .catch((error) => {
+        handleFirestoreError(
+          error,
+          OperationType.GET,
+          `portfolioLikes/${visitorId}`
+        );
+      });
 
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+    return unsubscribe;
+  }, [hasFirebase, firebaseConfig]);
 
   const handleToggleLike = async () => {
     if (isUpdating) return;
-    const nextLiked = !isLiked;
+    const prevLiked = isLiked;
+    const prevCount = count;
+    const nextLiked = !prevLiked;
     const delta = nextLiked ? 1 : -1;
 
     setLikedStorage(nextLiked);
-    setCount((prev) => Math.max(nextLiked ? 1 : 0, prev + delta));
+    setCount(Math.max(nextLiked ? 1 : 0, prevCount + delta));
     setIsUpdating(true);
 
     try {
-      const res = await fetch('/api/likes', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: nextLiked ? 'like' : 'unlike' }),
-      });
-      if (res.ok) {
-        const data = (await res.json()) as { count?: unknown };
-        if (typeof data.count === 'number') {
-          setCount(Math.max(nextLiked ? 1 : 0, Math.floor(data.count)));
+      if (hasFirebase && firebaseConfig) {
+        const { db } = getFirebaseServices(firebaseConfig);
+        const visitorId = getOrCreateVisitorId();
+        const metricRef = doc(db, 'portfolioMetrics', 'hero');
+        const likeRef = doc(db, 'portfolioLikes', visitorId);
+
+        const nextServerCount = await runTransaction(db, async (tx) => {
+          const [metricSnap, likeSnap] = await Promise.all([
+            tx.get(metricRef),
+            tx.get(likeRef),
+          ]);
+
+          const currentServerCount =
+            metricSnap.exists() && typeof metricSnap.data()?.count === 'number'
+              ? Math.max(0, Math.floor(metricSnap.data().count))
+              : 0;
+
+          if (nextLiked) {
+            if (!likeSnap.exists()) {
+              tx.set(likeRef, {
+                visitorId,
+                createdAt: serverTimestamp(),
+              });
+            }
+            if (!metricSnap.exists()) {
+              tx.set(metricRef, {
+                count: 1,
+                updatedAt: serverTimestamp(),
+              });
+              return 1;
+            }
+            if (!likeSnap.exists()) {
+              const updated = currentServerCount + 1;
+              tx.update(metricRef, {
+                count: updated,
+                updatedAt: serverTimestamp(),
+              });
+              return updated;
+            }
+            return currentServerCount;
+          } else {
+            if (likeSnap.exists()) {
+              tx.delete(likeRef);
+            }
+            if (metricSnap.exists() && currentServerCount > 0 && likeSnap.exists()) {
+              const updated = currentServerCount - 1;
+              tx.update(metricRef, {
+                count: updated,
+                updatedAt: serverTimestamp(),
+              });
+              return updated;
+            }
+            return currentServerCount;
+          }
+        });
+
+        setCount(Math.max(nextLiked ? 1 : 0, nextServerCount));
+      } else {
+        const res = await fetch('/api/likes', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: nextLiked ? 'like' : 'unlike' }),
+        });
+        if (res.ok) {
+          const data = (await res.json()) as { count?: unknown };
+          if (typeof data.count === 'number') {
+            setCount(Math.max(nextLiked ? 1 : 0, Math.floor(data.count)));
+          }
         }
       }
-    } catch {
-      // Optimistic local state remains active
+    } catch (error) {
+      setLikedStorage(prevLiked);
+      setCount(prevCount);
+      if (hasFirebase) {
+        handleFirestoreError(error, OperationType.WRITE, 'portfolioMetrics/hero');
+      }
     } finally {
       setIsUpdating(false);
     }

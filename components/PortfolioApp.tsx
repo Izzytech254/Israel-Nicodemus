@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from 'react';
 import type { EventItem, ProjectItem } from '@/data/portfolio';
+import type { FirebaseClientConfig } from '@/lib/firebase-server-config';
 import AboutSection from './AboutSection';
 import AmbientAudioPlayer from './AmbientAudioPlayer';
 import AnimeBackgroundVideo from './AnimeBackgroundVideo';
@@ -23,11 +24,13 @@ import StatsSection from './StatsSection';
 interface PortfolioAppProps {
   initialProjects: ProjectItem[];
   initialProjectSource: 'github' | 'fallback';
+  firebaseConfig: FirebaseClientConfig | null;
 }
 
 export default function PortfolioApp({
   initialProjects,
   initialProjectSource,
+  firebaseConfig,
 }: PortfolioAppProps) {
   const [activeSelection, setActiveSelection] = useState<{
     event: EventItem;
@@ -46,7 +49,7 @@ export default function PortfolioApp({
       <AmbientAudioPlayer pauseForMedia={Boolean(activeSelection?.event.video)} />
 
       <main className="relative z-10 bg-transparent">
-        <HeroSection />
+        <HeroSection firebaseConfig={firebaseConfig} />
         <AboutSection />
         <MarqueeBand onSelectEvent={handleSelectEvent} />
         <StatsSection />

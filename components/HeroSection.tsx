@@ -5,11 +5,16 @@ import Link from 'next/link';
 import gsap from 'gsap';
 import { PORTFOLIO_DATA } from '@/data/portfolio';
 import { usePrefersReducedMotion } from '@/hooks/useReducedMotion';
+import type { FirebaseClientConfig } from '@/lib/firebase-server-config';
 import HeroLikeButton from './HeroLikeButton';
 import MagneticButton from './MagneticButton';
 import ResilientImage from './ResilientImage';
 
-export default function HeroSection() {
+export default function HeroSection({
+  firebaseConfig = null,
+}: {
+  firebaseConfig?: FirebaseClientConfig | null;
+}) {
   const reducedMotion = usePrefersReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -135,7 +140,7 @@ export default function HeroSection() {
               href={PORTFOLIO_DATA.hero.secondaryCta.href}
               variant="outline"
             />
-            <HeroLikeButton />
+            <HeroLikeButton firebaseConfig={firebaseConfig} />
           </div>
 
           <nav
