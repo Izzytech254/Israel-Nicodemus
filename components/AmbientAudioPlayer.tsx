@@ -20,11 +20,18 @@ export default function AmbientAudioPlayer({
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const [hasError, setHasError] = useState(false);
+  const [audioReady, setAudioReady] = useState(false);
 
-  // Start automatic playback immediately and unlock on first gesture if browser restricts initial autoplay
+  // Defer audio source attachment briefly so initial LCP/FCP bandwidth stays focused on critical assets
+  useEffect(() => {
+    const timer = window.setTimeout(() => setAudioReady(true), 1400);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  // Start automatic playback once ready and unlock on first gesture if browser restricts autoplay
   useEffect(() => {
     const audio = audioRef.current;
-    if (!audio || pauseForMedia || hasError) return;
+    if (!audio || !audioReady || pauseForMedia || hasError) return;
 
     let cleanedUp = false;
     let listenersAttached = false;
@@ -91,12 +98,12 @@ export default function AmbientAudioPlayer({
       cleanedUp = true;
       removeGestureListeners();
     };
-  }, [pauseForMedia, hasError]);
+  }, [audioReady, pauseForMedia, hasError]);
 
   // Pause background sax smoothly while an event video is open in the lightbox
   useEffect(() => {
     const audio = audioRef.current;
-    if (!audio) return;
+    if (!audio || !audioReady) return;
 
     if (pauseForMedia) {
       if (!audio.paused) {
@@ -112,18 +119,17 @@ export default function AmbientAudioPlayer({
       audio.muted = userMutedRef.current;
       void audio.play().catch(() => undefined);
     }
-  }, [pauseForMedia]);
+  }, [audioReady, pauseForMedia]);
 
-  const toggleMute = async () => {
-    const audio = audioRef.current;
-    if (!audio) return;
-
+  const toggleMute = () => {
+    setAudioReady(true);
     const nextMuted = !isMuted;
     userMutedRef.current = nextMuted;
-    audio.muted = nextMuted;
     setIsMuted(nextMuted);
 
-    // Ensure playback is active when unmuting (or even muted so unmuting later is instant)
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.muted = nextMuted;
     if (audio.paused && !pauseForMedia) {
       audio.volume = 0.45;
       void audio.play().catch(() => undefined);
@@ -135,21 +141,21 @@ export default function AmbientAudioPlayer({
   return (
     <div
       aria-label="Background music mute control"
-      className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-30 flex items-center gap-3 border border-slate-200/90 bg-white/95 px-3 py-2 shadow-sm backdrop-blur-md"
+      className="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-30 flex items-center gap-2.5 border border-slate-200/90 bg-white/95 px-3 py-1.5 shadow-sm backdrop-blur-md"
     >
       <audio
         ref={audioRef}
-        src={PORTFOLIO_DATA.backgroundAudio.src}
-        autoPlay
+        src={audioReady ? PORTFOLIO_DATA.backgroundAudio.src : undefined}
+        autoPlay={audioReady}
         loop
-        preload="auto"
+        preload="none"
         onPlay={() => setIsPlaying(true)}
         onPause={() => setIsPlaying(false)}
         onError={() => setHasError(true)}
       />
 
-      <div className="min-w-0 max-w-[165px] sm:max-w-[200px] leading-tight">
-        <div className="flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-wider text-[#2563eb] uppercase">
+      <div className="min-w-0 max-w-[140px] sm:max-w-[190px] leading-tight">
+        <div className="flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-wider text-[#2563eb]">
           <Music2 className="h-3 w-3 shrink-0 text-[#059669]" aria-hidden="true" />
           <span className="truncate">
             {isMuted ? 'Muted' : PORTFOLIO_DATA.backgroundAudio.genre}

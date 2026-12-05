@@ -1,207 +1,61 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import Link from 'next/link';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PORTFOLIO_DATA } from '@/data/portfolio';
 import { usePrefersReducedMotion } from '@/hooks/useReducedMotion';
 import HeroLikeButton from './HeroLikeButton';
 import MagneticButton from './MagneticButton';
 import ResilientImage from './ResilientImage';
 
-interface HeroSectionProps {
-  loaderDone: boolean;
-}
-
-export default function HeroSection({ loaderDone }: HeroSectionProps) {
+export default function HeroSection() {
   const reducedMotion = usePrefersReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const accentPathRef = useRef<SVGPathElement>(null);
-
-  useEffect(() => {
-    if (!loaderDone) return;
-    gsap.registerPlugin(ScrollTrigger);
-
-    const section = sectionRef.current;
-    if (!section) return;
-
-    const words = section.querySelectorAll('.hero-word');
-    const fadeNodes = section.querySelectorAll('.hero-fade');
-    const cards = section.querySelectorAll('.hero-collage-card');
-    const photos = section.querySelectorAll('.hero-collage-img');
-    const path = accentPathRef.current;
-
-    if (reducedMotion) {
-      gsap.set([words, fadeNodes, cards], {
-        opacity: 1,
-        yPercent: 0,
-        rotate: 0,
-        scale: 1,
-        clipPath: 'inset(0% 0% 0% 0%)',
-      });
-      gsap.set(photos, { scale: 1 });
-      if (path) {
-        gsap.set(path, { strokeDashoffset: 0 });
-      }
-      return;
-    }
-
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
-
-      tl.fromTo(
-        words,
-        { yPercent: 112, rotate: 2.5, opacity: 0 },
-        { yPercent: 0, rotate: 0, opacity: 1, duration: 0.9, stagger: 0.06 }
-      )
-        .fromTo(
-          fadeNodes,
-          { y: 18, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.7, stagger: 0.09 },
-          '-=0.55'
-        )
-        .fromTo(
-          cards,
-          { clipPath: 'inset(100% 0% 0% 0%)', opacity: 0.9 },
-          {
-            clipPath: 'inset(0% 0% 0% 0%)',
-            opacity: 1,
-            duration: 1.05,
-            stagger: 0.14,
-            ease: 'expo.out',
-          },
-          '-=0.75'
-        )
-        .fromTo(
-          photos,
-          { scale: 1.18 },
-          { scale: 1, duration: 1.4, stagger: 0.14, ease: 'expo.out' },
-          '<'
-        );
-
-      if (path) {
-        const length = path.getTotalLength();
-        gsap.set(path, { strokeDasharray: length, strokeDashoffset: length });
-        tl.to(
-          path,
-          { strokeDashoffset: 0, duration: 0.85, ease: 'power3.inOut' },
-          '-=1.0'
-        );
-      }
-
-      cards.forEach((card, idx) => {
-        const speed = Number((card as HTMLElement).dataset.speed || 1);
-
-        gsap.to(card, {
-          yPercent: -14 * speed,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: section,
-            start: 'top top',
-            end: 'bottom top',
-            scrub: true,
-          },
-        });
-
-        gsap.to(card, {
-          y: `+=${idx % 2 === 0 ? -8 : 8}`,
-          duration: 4.2 + idx * 0.5,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
-        });
-      });
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, [loaderDone, reducedMotion]);
 
   useEffect(() => {
     if (reducedMotion || !stageRef.current) return;
     const finePointer = window.matchMedia('(pointer: fine)').matches;
     if (!finePointer) return;
 
-    const inners = Array.from(
-      stageRef.current.querySelectorAll<HTMLElement>('.hero-collage-inner')
-    );
+    const card = stageRef.current.querySelector<HTMLElement>('.hero-secondary-card');
+    if (!card) return;
 
-    const setters = inners.map((inner, idx) => ({
-      depth: ((idx % 4) + 1) * 4.5,
-      xTo: gsap.quickTo(inner, 'x', { duration: 0.65, ease: 'power3.out' }),
-      yTo: gsap.quickTo(inner, 'y', { duration: 0.65, ease: 'power3.out' }),
-    }));
+    const xTo = gsap.quickTo(card, 'x', { duration: 0.65, ease: 'power3.out' });
+    const yTo = gsap.quickTo(card, 'y', { duration: 0.65, ease: 'power3.out' });
 
     const onMove = (e: PointerEvent) => {
       const nx = (e.clientX / window.innerWidth - 0.5) * 2;
       const ny = (e.clientY / window.innerHeight - 0.5) * 2;
-
-      for (const s of setters) {
-        s.xTo(nx * s.depth);
-        s.yTo(ny * s.depth);
-      }
+      xTo(nx * 6);
+      yTo(ny * 6);
     };
 
     window.addEventListener('pointermove', onMove, { passive: true });
     return () => window.removeEventListener('pointermove', onMove);
   }, [reducedMotion]);
 
-  const items = PORTFOLIO_DATA.hero.collage;
-
-  const renderCollagePhoto = (
-    item: (typeof items)[number],
-    aspectClass: string,
-    positionClass: string
-  ) => (
-    <div
-      data-speed={item.speed}
-      data-cursor="view"
-      className={`hero-collage-card pointer-events-auto overflow-hidden ${positionClass}`}
-    >
-      <div className={`relative w-full overflow-hidden bg-slate-900/5 ${aspectClass}`}>
-        <div className="hero-collage-inner group absolute -inset-6 p-6 overflow-hidden will-change-transform">
-          <ResilientImage
-            src={item.src}
-            alt={item.alt}
-            title={item.caption}
-            loading="eager"
-            className="hero-collage-img h-full w-full object-contain bg-slate-950/5 transition-transform duration-700 ease-out group-hover:scale-105"
-          />
-          <div
-            aria-hidden="true"
-            className="anime-speed-streak pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-          />
-          <span className="pointer-events-none absolute top-4 left-4 h-3 w-3 border-t-2 border-l-2 border-[#2563eb] opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
-          <span className="pointer-events-none absolute bottom-4 right-4 h-3 w-3 border-b-2 border-r-2 border-[#10b981] opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
-          <span className="pointer-events-none absolute bottom-4 left-4 right-8 truncate font-mono text-[11px] font-medium text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-            {item.caption}
-          </span>
-        </div>
-      </div>
-    </div>
-  );
+  const primaryPhoto = PORTFOLIO_DATA.hero.collage[0];
+  const secondaryPhoto = PORTFOLIO_DATA.hero.collage[1];
 
   return (
     <section
       id="hero"
       ref={sectionRef}
-      className="relative overflow-hidden border-b border-slate-200/80 bg-transparent pt-[var(--nav-h)] pb-10 lg:flex lg:min-h-[100svh] lg:items-center lg:pb-0"
+      className="relative overflow-hidden border-b border-slate-200/80 bg-transparent pt-[calc(var(--nav-h)+2.5rem)] pb-14 sm:pt-[calc(var(--nav-h)+3.5rem)] sm:pb-20 lg:flex lg:min-h-[calc(100svh-1rem)] lg:items-center lg:py-24"
       aria-labelledby="hero-title"
     >
-      {/* Left-Aligned Monumental Editorial Typography Column (Web3Privacy structure) */}
-      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-[var(--gutter)] pt-10 sm:pt-14 lg:pt-0">
-        <div className="flex flex-col gap-7 sm:gap-9 lg:max-w-[40vw]">
-          <p className="hero-fade font-mono text-xs font-medium tracking-wide text-[#2563eb]">
+      <div className="relative z-10 mx-auto grid w-full max-w-[1440px] grid-cols-1 items-center gap-12 px-[var(--gutter)] lg:grid-cols-12 lg:gap-14">
+        {/* Left Column — Editorial Value Proposition + Explicit Next Step CTA */}
+        <div className="flex flex-col gap-6 sm:gap-7 lg:col-span-6">
+          <p className="font-mono text-xs font-medium tracking-wide text-[#2563eb]">
             {PORTFOLIO_DATA.hero.kicker}
           </p>
 
           <h1
             id="hero-title"
-            className="font-display text-[clamp(38px,min(6.4vw,11.5vh),112px)] font-extrabold tracking-[-0.025em] leading-[0.96] text-slate-900"
+            className="font-display text-[clamp(42px,6vw,96px)] font-extrabold tracking-[-0.025em] leading-[0.98] text-slate-900 [text-wrap:balance]"
           >
             {PORTFOLIO_DATA.hero.headlineLines.map((line, lineIdx) => {
               const words = line.split(' ');
@@ -212,14 +66,14 @@ export default function HeroSection({ loaderDone }: HeroSectionProps) {
                     return (
                       <span
                         key={`${word}-${wordIdx}`}
-                        className="relative mr-[0.22em] inline-block overflow-hidden pb-[0.1em] -mb-[0.1em] align-top"
+                        className="relative mr-[0.22em] inline-block"
                       >
                         <span
-                          className={`hero-word inline-block origin-left will-change-transform ${
+                          className={
                             isAccent
                               ? 'bg-gradient-to-r from-[#2563eb] to-[#059669] bg-clip-text text-transparent'
-                              : ''
-                          }`}
+                              : undefined
+                          }
                         >
                           {word}
                         </span>
@@ -228,7 +82,7 @@ export default function HeroSection({ loaderDone }: HeroSectionProps) {
                             viewBox="0 0 220 20"
                             fill="none"
                             aria-hidden="true"
-                            className="pointer-events-none absolute -bottom-0.5 left-0 h-3.5 w-full sm:h-4"
+                            className="pointer-events-none absolute -bottom-1 left-0 h-3 w-full sm:h-3.5"
                           >
                             <defs>
                               <linearGradient
@@ -244,7 +98,6 @@ export default function HeroSection({ loaderDone }: HeroSectionProps) {
                               </linearGradient>
                             </defs>
                             <path
-                              ref={accentPathRef}
                               d="M3 14 C 55 4, 155 4, 217 12"
                               stroke="url(#heroStrokeGrad)"
                               strokeWidth="4"
@@ -260,11 +113,16 @@ export default function HeroSection({ loaderDone }: HeroSectionProps) {
             })}
           </h1>
 
-          <p className="hero-fade max-w-[600px] text-[clamp(17px,1.3vw,19px)] leading-relaxed text-slate-600 lg:max-w-[min(540px,36vw)]">
-            {PORTFOLIO_DATA.hero.subcopy}
-          </p>
+          <div className="space-y-3 max-w-xl">
+            <p className="text-base sm:text-lg leading-relaxed text-slate-700">
+              {PORTFOLIO_DATA.hero.subcopy}
+            </p>
+            <p className="text-sm sm:text-base font-medium leading-relaxed text-slate-900">
+              {PORTFOLIO_DATA.hero.nextStepGuidance}
+            </p>
+          </div>
 
-          <div className="hero-fade flex flex-wrap items-center gap-x-6 gap-y-4 sm:gap-x-8">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3.5 pt-1">
             <MagneticButton
               label={PORTFOLIO_DATA.hero.primaryCta.label}
               hoverLabel={PORTFOLIO_DATA.hero.primaryCta.hoverLabel}
@@ -279,49 +137,83 @@ export default function HeroSection({ loaderDone }: HeroSectionProps) {
             />
             <HeroLikeButton />
           </div>
+
+          <nav
+            aria-label="Quick sections"
+            className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 font-mono text-xs text-slate-600"
+          >
+            <Link
+              href="/about"
+              className="border-b border-transparent hover:border-[#2563eb] hover:text-[#2563eb] transition-colors"
+            >
+              About &amp; Stack
+            </Link>
+            <span aria-hidden="true" className="text-slate-300">
+              ·
+            </span>
+            <Link
+              href="/projects"
+              className="border-b border-transparent hover:border-[#2563eb] hover:text-[#2563eb] transition-colors"
+            >
+              Featured Projects
+            </Link>
+            <span aria-hidden="true" className="text-slate-300">
+              ·
+            </span>
+            <Link
+              href="/events"
+              className="border-b border-transparent hover:border-[#2563eb] hover:text-[#2563eb] transition-colors"
+            >
+              Events &amp; 3D Gallery
+            </Link>
+          </nav>
         </div>
-      </div>
 
-      {/* Right Full-Bleed Overlapping Collage Stage */}
-      <div
-        ref={stageRef}
-        className="pointer-events-none relative mt-14 mx-5 sm:mx-6 h-[min(96vw,480px)] sm:h-[540px] lg:mx-0 lg:mt-0 lg:absolute lg:inset-0 lg:h-auto"
-      >
-        {/* Photo 1: Dominant Primary Anchor (me.png 1:1) */}
-        {items[0]
-          ? renderCollagePhoto(
-              items[0],
-              'aspect-square',
-              'absolute left-1/2 -translate-x-1/2 top-2 w-[82%] max-w-[400px] z-[1] sm:w-[70%] sm:max-w-[460px] lg:translate-x-0 lg:max-w-none lg:left-auto lg:right-[6vw] lg:top-[calc(var(--nav-h)+5vh)] lg:w-[34vw]'
-            )
-          : null}
+        {/* Right Column — Crisp High-Resolution Portrait Showcase (No Corner Crowding) */}
+        <div
+          ref={stageRef}
+          className="relative mx-auto w-full max-w-[520px] lg:col-span-6 lg:max-w-[540px] lg:ml-auto"
+        >
+          {primaryPhoto ? (
+            <div className="relative aspect-[4/4.3] w-full overflow-hidden rounded-2xl border border-slate-200/90 bg-slate-50 shadow-sm">
+              <ResilientImage
+                src={primaryPhoto.src}
+                alt={primaryPhoto.alt}
+                title={primaryPhoto.caption}
+                loading="eager"
+                quality={95}
+                sizes="(max-width: 640px) 92vw, (max-width: 1024px) 520px, 540px"
+                className="object-cover object-top"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-slate-950/70 via-slate-950/20 to-transparent"
+              />
+              <p className="pointer-events-none absolute bottom-4 left-5 right-5 font-mono text-xs font-medium text-white">
+                {primaryPhoto.caption}
+              </p>
+            </div>
+          ) : null}
 
-        {/* Photo 2: Portrait Overlap Bottom-Left */}
-        {items[1]
-          ? renderCollagePhoto(
-              items[1],
-              'aspect-[3/4]',
-              'absolute bottom-2 left-0 w-[40vw] max-w-[190px] z-[2] sm:w-[32vw] sm:max-w-[230px] lg:max-w-none lg:bottom-[8vh] lg:left-[47vw] lg:w-[16vw]'
-            )
-          : null}
-
-        {/* Photo 3: Portrait Accent Overlap Top-Right */}
-        {items[2]
-          ? renderCollagePhoto(
-              items[2],
-              'aspect-[3/4]',
-              'absolute top-0 right-0 w-[26vw] max-w-[130px] z-[3] sm:w-[22vw] sm:max-w-[160px] lg:max-w-none lg:right-[2vw] lg:top-[calc(var(--nav-h)+1vh)] lg:w-[10vw]'
-            )
-          : null}
-
-        {/* Photo 4: Square Group Overlap Bottom-Right */}
-        {items[3]
-          ? renderCollagePhoto(
-              items[3],
-              'aspect-square',
-              'absolute hidden z-[4] lg:bottom-[5vh] lg:right-[7vw] lg:block lg:w-[14vw]'
-            )
-          : null}
+          {secondaryPhoto ? (
+            <div className="hero-secondary-card mt-4 sm:mt-0 sm:absolute sm:-bottom-5 sm:-left-6 w-full sm:w-52 overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 shadow-md will-change-transform">
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-slate-100">
+                <ResilientImage
+                  src={secondaryPhoto.src}
+                  alt={secondaryPhoto.alt}
+                  title={secondaryPhoto.caption}
+                  loading="eager"
+                  quality={90}
+                  sizes="(max-width: 640px) 90vw, 210px"
+                  className="object-cover object-center"
+                />
+              </div>
+              <p className="px-1 pt-1.5 pb-0.5 font-mono text-[11px] font-medium text-slate-700 truncate">
+                {secondaryPhoto.caption}
+              </p>
+            </div>
+          ) : null}
+        </div>
       </div>
     </section>
   );

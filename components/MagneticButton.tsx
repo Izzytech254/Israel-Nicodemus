@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
+import Link from 'next/link';
 import gsap from 'gsap';
 import { ArrowUpRight } from 'lucide-react';
 import { usePrefersReducedMotion } from '@/hooks/useReducedMotion';
@@ -33,9 +34,9 @@ export default function MagneticButton({
     const dx = e.clientX - (rect.left + rect.width / 2);
     const dy = e.clientY - (rect.top + rect.height / 2);
     gsap.to(ref.current, {
-      x: dx * 0.28,
-      y: dy * 0.28,
-      duration: 0.35,
+      x: dx * 0.24,
+      y: dy * 0.24,
+      duration: 0.3,
       ease: 'power3.out',
     });
   };
@@ -45,7 +46,7 @@ export default function MagneticButton({
     gsap.to(ref.current, {
       x: 0,
       y: 0,
-      duration: 0.5,
+      duration: 0.45,
       ease: 'elastic.out(1, 0.4)',
     });
   };
@@ -84,6 +85,22 @@ export default function MagneticButton({
   const sharedClasses = `anime-slash-btn overflow-hidden group relative inline-flex min-h-[44px] items-center justify-center gap-3 px-6 py-3 font-mono text-xs font-semibold tracking-wide transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] ${baseStyles} ${className}`;
 
   if (href) {
+    const isInternalRoute = !external && href.startsWith('/');
+    if (isInternalRoute) {
+      return (
+        <Link
+          href={href}
+          ref={ref as React.RefObject<HTMLAnchorElement>}
+          onMouseMove={handleMouseMove}
+          onMouseLeave={handleMouseLeave}
+          data-cursor="pointer"
+          className={sharedClasses}
+        >
+          {content}
+        </Link>
+      );
+    }
+
     return (
       <a
         ref={ref as React.RefObject<HTMLAnchorElement>}

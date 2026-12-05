@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import dynamic from 'next/dynamic';
-import { Calendar, Eye, Layers, MapPin } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowUpRight, Calendar, Eye, Layers, MapPin } from 'lucide-react';
 import { PORTFOLIO_DATA, type EventItem } from '@/data/portfolio';
 import { usePrefersReducedMotion } from '@/hooks/useReducedMotion';
 import ResilientImage from './ResilientImage';
@@ -16,6 +17,7 @@ const VIDEO_EXT_RE = /\.(mp4|webm|mov)(\?.*)?$/i;
 
 interface FlyThroughGalleryProps {
   onSelectEvent: (event: EventItem, initialPhotoIndex?: number) => void;
+  isStandalonePage?: boolean;
 }
 
 interface GlProbeResult {
@@ -52,7 +54,10 @@ function getClientGlProbe(): GlProbeResult {
   }
 }
 
-export default function FlyThroughGallery({ onSelectEvent }: FlyThroughGalleryProps) {
+export default function FlyThroughGallery({
+  onSelectEvent,
+  isStandalonePage = false,
+}: FlyThroughGalleryProps) {
   const reducedMotion = usePrefersReducedMotion();
   const trackRef = useRef<HTMLDivElement>(null);
   const scrollProgressRef = useRef(0);
@@ -182,7 +187,7 @@ export default function FlyThroughGallery({ onSelectEvent }: FlyThroughGalleryPr
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="space-y-2">
               <p className="font-mono text-xs tracking-wider text-[#2563eb] font-medium">
-                03 — 記録 · Event Archive
+                03 · Event Archive
               </p>
               <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-slate-900">
                 Field &amp; Community Gallery
@@ -192,19 +197,32 @@ export default function FlyThroughGallery({ onSelectEvent }: FlyThroughGalleryPr
               </p>
             </div>
 
-            {glInfo.supported && !reducedMotion && !isMobileViewport ? (
-              <button
-                type="button"
-                onClick={() => setForce2D(false)}
-                className="inline-flex items-center gap-2 border-b border-slate-300 pb-1 font-mono text-xs text-slate-700 hover:border-[#2563eb] hover:text-[#2563eb] transition-colors cursor-pointer self-start sm:self-auto"
-              >
-                <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Switch to 3D Fly-Through</span>
-              </button>
-            ) : null}
+            <div className="flex flex-wrap items-center gap-4 self-start sm:self-auto">
+              {!isStandalonePage ? (
+                <Link
+                  href="/events"
+                  data-cursor="pointer"
+                  className="inline-flex items-center gap-1.5 border-b border-slate-300 pb-1 font-mono text-xs text-[#2563eb] hover:border-[#059669] hover:text-[#059669] transition-colors"
+                >
+                  <span>Full Events Archive</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              ) : null}
+
+              {glInfo.supported && !reducedMotion && !isMobileViewport ? (
+                <button
+                  type="button"
+                  onClick={() => setForce2D(false)}
+                  className="inline-flex items-center gap-2 border-b border-slate-300 pb-1 font-mono text-xs text-slate-700 hover:border-[#2563eb] hover:text-[#2563eb] transition-colors cursor-pointer"
+                >
+                  <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Switch to 3D Fly-Through</span>
+                </button>
+              ) : null}
+            </div>
           </div>
 
-          {/* 2D Horizontal Scroll Fallback — Unboxed */}
+          {/* 2D Horizontal Scroll Fallback */}
           <div className="flex gap-6 overflow-x-auto pb-4 snap-x snap-mandatory">
             {gallerySlides.map((slide, idx) => (
               <button
@@ -214,12 +232,13 @@ export default function FlyThroughGallery({ onSelectEvent }: FlyThroughGalleryPr
                 data-cursor="view"
                 className="group relative flex w-[82vw] max-w-[360px] sm:w-96 sm:max-w-none shrink-0 snap-start flex-col text-left cursor-pointer"
               >
-                <div className="relative h-60 sm:h-64 w-full overflow-hidden bg-slate-100/70">
+                <div className="relative h-60 sm:h-64 w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
                   <ResilientImage
                     src={slide.mediaSrc}
                     alt={`${slide.event.title} photo ${slide.photoIndex + 1}`}
                     title={slide.event.title}
-                    className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
+                    sizes="(max-width: 640px) 84vw, 384px"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                 </div>
                 <div className="space-y-1.5 pt-4 border-t border-slate-200 mt-4">
@@ -270,11 +289,11 @@ export default function FlyThroughGallery({ onSelectEvent }: FlyThroughGalleryPr
           ) : null}
         </div>
 
-        {/* Unboxed Top Editorial HUD */}
+        {/* Top Editorial HUD */}
         <div className="pointer-events-none absolute inset-x-0 top-20 sm:top-24 z-20 mx-auto flex max-w-7xl flex-wrap items-start justify-between gap-4 px-5 sm:px-6 md:px-10">
           <div>
             <p className="font-mono text-[11px] tracking-wider text-[#2563eb] font-medium">
-              03 — 記録 · 3D Event Archive
+              03 · 3D Event Archive
             </p>
             <p className="mt-1 font-display text-lg font-bold text-slate-900">
               Fly-Through Gallery
@@ -287,14 +306,27 @@ export default function FlyThroughGallery({ onSelectEvent }: FlyThroughGalleryPr
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setForce2D(true)}
-            className="pointer-events-auto inline-flex items-center gap-2 border-b border-slate-300 pb-1 font-mono text-xs text-slate-700 hover:border-[#2563eb] hover:text-[#2563eb] transition-colors cursor-pointer"
-          >
-            <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>2D Grid View</span>
-          </button>
+          <div className="pointer-events-auto flex flex-wrap items-center gap-4">
+            {!isStandalonePage ? (
+              <Link
+                href="/events"
+                data-cursor="pointer"
+                className="inline-flex items-center gap-1.5 border-b border-slate-300 pb-1 font-mono text-xs text-[#2563eb] hover:border-[#059669] hover:text-[#059669] transition-colors"
+              >
+                <span>Open Events Page</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            ) : null}
+
+            <button
+              type="button"
+              onClick={() => setForce2D(true)}
+              className="inline-flex items-center gap-2 border-b border-slate-300 pb-1 font-mono text-xs text-slate-700 hover:border-[#2563eb] hover:text-[#2563eb] transition-colors cursor-pointer"
+            >
+              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>2D Grid View</span>
+            </button>
+          </div>
         </div>
 
         {/* Unboxed Hovered Event Caption */}

@@ -1,89 +1,15 @@
 'use client';
 
-import { useEffect, useMemo, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Link from 'next/link';
+import { ArrowUpRight } from 'lucide-react';
 import { PORTFOLIO_DATA } from '@/data/portfolio';
-import { usePrefersReducedMotion } from '@/hooks/useReducedMotion';
 import MaskedHeading from './MaskedHeading';
 
-interface WordToken {
-  text: string;
-  isHighlight: boolean;
-}
-
-function tokenizeParagraph(paragraph: string, keywords: string[]): WordToken[] {
-  const loweredKeywords = keywords.map((k) => k.toLowerCase());
-  const words = paragraph.split(' ');
-  return words.map((word) => {
-    const clean = word.toLowerCase().replace(/[.,;:!?()]/g, '');
-    const isHighlight = loweredKeywords.some(
-      (kw) => kw === clean || kw.split(' ').includes(clean)
-    );
-    return { text: word, isHighlight };
-  });
-}
-
-export default function AboutSection() {
-  const reducedMotion = usePrefersReducedMotion();
-  const wrapperRef = useRef<HTMLDivElement>(null);
-
-  const tokenizedParagraphs = useMemo(
-    () =>
-      PORTFOLIO_DATA.about.paragraphs.map((p) =>
-        tokenizeParagraph(p, PORTFOLIO_DATA.about.highlightKeywords)
-      ),
-    []
-  );
-
-  useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-    const el = wrapperRef.current;
-    if (!el || reducedMotion) return;
-
-    const words = el.querySelectorAll<HTMLElement>('.scrub-word');
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        words,
-        { opacity: 0.18 },
-        {
-          opacity: 1,
-          stagger: 0.04,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: el,
-            start: 'top 78%',
-            end: 'bottom 52%',
-            scrub: 0.6,
-          },
-        }
-      );
-
-      const highlights = el.querySelectorAll<HTMLElement>('.scrub-highlight');
-      highlights.forEach((node) => {
-        gsap.fromTo(
-          node,
-          { color: '#0f172a' },
-          {
-            color: '#059669',
-            duration: 0.4,
-            scrollTrigger: {
-              trigger: node,
-              start: 'top 72%',
-              toggleActions: 'play none none reverse',
-            },
-          }
-        );
-      });
-    }, wrapperRef);
-
-    return () => ctx.revert();
-  }, [reducedMotion]);
-
+export default function AboutSection({ isStandalonePage = false }: { isStandalonePage?: boolean }) {
   return (
     <section
       id="about"
-      className="border-b border-slate-200/80 bg-transparent py-24 sm:py-32 px-6 md:px-10"
+      className="border-b border-slate-200/80 bg-transparent py-20 sm:py-28 px-5 sm:px-6 md:px-10"
     >
       <div className="mx-auto grid max-w-7xl grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
         <div className="lg:col-span-4 space-y-4">
@@ -94,33 +20,61 @@ export default function AboutSection() {
             lines={PORTFOLIO_DATA.about.headingLines}
             className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 leading-[1.1]"
           />
-          <p className="font-mono text-xs text-slate-500 pt-2">
+          <p className="font-mono text-xs text-slate-600 pt-1">
             {PORTFOLIO_DATA.profile.degree} · {PORTFOLIO_DATA.profile.location}
           </p>
         </div>
 
-        <div ref={wrapperRef} className="lg:col-span-8 space-y-8">
-          {tokenizedParagraphs.map((tokens, pIdx) => (
-            <p
-              key={pIdx}
-              className="text-xl sm:text-2xl lg:text-[1.75rem] font-medium leading-[1.45] text-slate-900"
-            >
-              {tokens.map((tok, tIdx) => (
+        <div className="lg:col-span-8 space-y-6">
+          <p className="text-lg sm:text-2xl font-medium leading-relaxed text-slate-900">
+            {PORTFOLIO_DATA.about.lead}
+          </p>
+
+          <ul className="space-y-3 border-t border-slate-200 pt-6">
+            {PORTFOLIO_DATA.about.highlights.map((point) => (
+              <li
+                key={point}
+                className="flex items-start gap-3 text-base leading-relaxed text-slate-700"
+              >
                 <span
-                  key={`${tok.text}-${tIdx}`}
-                  className={`scrub-word inline-block mr-[0.28em] transition-colors ${
-                    tok.isHighlight
-                      ? reducedMotion
-                        ? 'text-[#059669] font-semibold'
-                        : 'scrub-highlight font-semibold'
-                      : ''
-                  }`}
+                  aria-hidden="true"
+                  className="mt-1 font-mono text-sm font-bold text-[#059669]"
                 >
-                  {tok.text}
+                  —
                 </span>
-              ))}
-            </p>
-          ))}
+                <span>{point}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="flex flex-wrap items-center gap-6 pt-2 font-mono text-xs font-medium">
+            {!isStandalonePage ? (
+              <Link
+                href="/about"
+                data-cursor="pointer"
+                className="inline-flex items-center gap-1.5 text-[#2563eb] hover:text-[#059669] transition-colors"
+              >
+                <span>Read full background &amp; skills</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            ) : null}
+            <Link
+              href="/projects"
+              data-cursor="pointer"
+              className="inline-flex items-center gap-1.5 text-slate-700 hover:text-[#2563eb] transition-colors"
+            >
+              <span>Browse featured projects</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+            <Link
+              href="/events"
+              data-cursor="pointer"
+              className="inline-flex items-center gap-1.5 text-slate-700 hover:text-[#2563eb] transition-colors"
+            >
+              <span>Explore community events</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </div>
     </section>

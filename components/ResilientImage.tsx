@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import { Camera } from 'lucide-react';
 
 interface ResilientImageProps {
@@ -10,6 +11,8 @@ interface ResilientImageProps {
   className?: string;
   loading?: 'eager' | 'lazy';
   controls?: boolean;
+  sizes?: string;
+  quality?: number;
 }
 
 const VIDEO_EXT_RE = /\.(mp4|webm|mov)(\?.*)?$/i;
@@ -21,6 +24,8 @@ export default function ResilientImage({
   className = '',
   loading = 'lazy',
   controls = false,
+  sizes = '(max-width: 768px) 92vw, (max-width: 1200px) 48vw, 520px',
+  quality = 90,
 }: ResilientImageProps) {
   const [erroredSrc, setErroredSrc] = useState<string | null>(null);
   const hasError = !src || erroredSrc === src;
@@ -29,7 +34,7 @@ export default function ResilientImage({
   if (hasError) {
     return (
       <div
-        className={`flex flex-col items-center justify-center gap-3 bg-slate-100 bg-[radial-gradient(circle_at_top,_rgba(37,99,235,0.08),_transparent_65%)] p-6 text-center ${className}`}
+        className={`flex h-full w-full flex-col items-center justify-center gap-3 bg-slate-100 bg-[radial-gradient(circle_at_top,_rgba(37,99,235,0.08),_transparent_65%)] p-6 text-center ${className}`}
         role="img"
         aria-label={alt}
       >
@@ -64,13 +69,14 @@ export default function ResilientImage({
   }
 
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
+    <Image
       src={src}
       alt={alt}
-      loading={loading}
-      decoding="async"
-      fetchPriority={loading === 'eager' ? 'high' : 'low'}
+      fill
+      sizes={sizes}
+      quality={quality}
+      priority={loading === 'eager'}
+      loading={loading === 'eager' ? undefined : 'lazy'}
       referrerPolicy="no-referrer"
       onError={() => setErroredSrc(src)}
       className={className}

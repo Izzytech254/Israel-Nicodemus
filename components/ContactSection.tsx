@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight } from 'lucide-react';
@@ -8,6 +9,7 @@ import { PORTFOLIO_DATA } from '@/data/portfolio';
 import { usePrefersReducedMotion } from '@/hooks/useReducedMotion';
 import MagneticButton from './MagneticButton';
 import ResilientImage from './ResilientImage';
+import SocialLogo from './SocialLogo';
 
 export default function ContactSection() {
   const reducedMotion = usePrefersReducedMotion();
@@ -24,12 +26,12 @@ export default function ContactSection() {
       if (setupRef.current) {
         gsap.fromTo(
           setupRef.current,
-          { y: 28, opacity: 0, scale: 0.96 },
+          { y: 24, opacity: 0, scale: 0.98 },
           {
             y: 0,
             opacity: 1,
             scale: 1,
-            duration: 0.85,
+            duration: 0.75,
             ease: 'power3.out',
             scrollTrigger: {
               trigger: setupRef.current,
@@ -44,12 +46,12 @@ export default function ContactSection() {
         const links = socialsRef.current.querySelectorAll('.social-stagger');
         gsap.fromTo(
           links,
-          { y: 24, opacity: 0 },
+          { y: 20, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.7,
-            stagger: 0.1,
+            duration: 0.65,
+            stagger: 0.08,
             ease: 'power3.out',
             scrollTrigger: {
               trigger: socialsRef.current,
@@ -69,7 +71,7 @@ export default function ContactSection() {
             yPercent: 0,
             opacity: 1,
             duration: 0.75,
-            stagger: 0.035,
+            stagger: 0.03,
             ease: 'power4.out',
             scrollTrigger: {
               trigger: footerNameRef.current,
@@ -90,16 +92,16 @@ export default function ContactSection() {
     <footer
       id="contact"
       ref={sectionRef}
-      className="relative z-10 overflow-hidden bg-white/45 pt-20 sm:pt-28 lg:pt-32 pb-10 px-5 sm:px-6 md:px-10"
+      className="relative z-10 overflow-hidden bg-white/60 pt-20 sm:pt-28 pb-10 px-5 sm:px-6 md:px-10"
     >
-      <div className="relative z-10 mx-auto max-w-7xl space-y-16">
+      <div className="relative z-10 mx-auto max-w-7xl space-y-14 sm:space-y-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 items-end gap-10">
           <div className="lg:col-span-7 space-y-6">
             <p className="font-mono text-xs tracking-wider text-[#2563eb] font-medium">
               {PORTFOLIO_DATA.contact.sectionLabel}
             </p>
 
-            <h2 className="font-display text-5xl sm:text-7xl lg:text-[5.75rem] font-extrabold tracking-tight text-slate-900 leading-[0.96] [text-wrap:balance]">
+            <h2 className="font-display text-4xl sm:text-7xl lg:text-[5.25rem] font-extrabold tracking-tight text-slate-900 leading-[0.98] [text-wrap:balance]">
               {PORTFOLIO_DATA.contact.headline}
             </h2>
 
@@ -110,38 +112,27 @@ export default function ContactSection() {
             <div className="pt-2">
               <MagneticButton
                 label={PORTFOLIO_DATA.contact.ctaLabel}
-                hoverLabel={PORTFOLIO_DATA.profile.email}
+                hoverLabel="Send an Email"
                 href={`mailto:${PORTFOLIO_DATA.profile.email}`}
                 variant="primary"
               />
             </div>
           </div>
 
-          {/* Character-Free Anime Coding Setup Artwork with HUD Corner Ticks */}
+          {/* Crisp Workspace Showcase */}
           <div className="lg:col-span-5 flex flex-col items-start lg:items-end">
             <div
               ref={setupRef}
               data-cursor="view"
               className="group relative w-full max-w-md select-none will-change-transform"
             >
-              <div className="relative aspect-[4/3] w-full overflow-hidden">
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
                 <ResilientImage
                   src={PORTFOLIO_DATA.contact.setupImage}
                   alt={PORTFOLIO_DATA.contact.setupAlt}
                   title={PORTFOLIO_DATA.contact.setupCaption}
+                  sizes="(max-width: 1024px) 92vw, 448px"
                   className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                />
-                <div
-                  aria-hidden="true"
-                  className="anime-speed-streak pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-                />
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-2.5 left-2.5 h-3.5 w-3.5 border-t-2 border-l-2 border-[#2563eb]"
-                />
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute bottom-2.5 right-2.5 h-3.5 w-3.5 border-b-2 border-r-2 border-[#10b981]"
                 />
               </div>
               <p className="mt-2.5 font-mono text-[11px] font-semibold tracking-wider text-[#059669] lg:text-right">
@@ -151,7 +142,32 @@ export default function ContactSection() {
           </div>
         </div>
 
-        {/* Staggered Magnetic Social Links — Unboxed Hairline Strip */}
+        {/* Internal Site Directory (SEO & Visitor Navigation) */}
+        <nav
+          aria-label="Footer portfolio navigation"
+          className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-8 font-mono text-xs text-slate-600"
+        >
+          <span className="font-semibold text-slate-900">Portfolio Pages</span>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <Link href="/" className="hover:text-[#2563eb] transition-colors">
+              Overview Home
+            </Link>
+            <Link href="/about" className="hover:text-[#2563eb] transition-colors">
+              About &amp; Technical Stack
+            </Link>
+            <Link href="/projects" className="hover:text-[#2563eb] transition-colors">
+              GitHub Software Projects
+            </Link>
+            <Link href="/events" className="hover:text-[#2563eb] transition-colors">
+              Events &amp; 3D Gallery
+            </Link>
+            <a href="/llms.txt" className="hover:text-[#2563eb] transition-colors">
+              AI Summary (llms.txt)
+            </a>
+          </div>
+        </nav>
+
+        {/* Staggered Magnetic Social Links (Icons & Names) */}
         <div
           ref={socialsRef}
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-slate-200"
@@ -162,13 +178,14 @@ export default function ContactSection() {
               href={soc.url}
               target="_blank"
               rel="me noopener noreferrer"
+              aria-label={`${soc.label} — ${PORTFOLIO_DATA.profile.name}`}
               data-cursor="pointer"
               className="social-stagger group flex min-w-0 items-center justify-between gap-3 border-b border-slate-200 py-5 sm:px-5 lg:border-r lg:[&:nth-child(4n)]:border-r-0 lg:[&:nth-child(4n+1)]:pl-0 transition-colors"
             >
-              <div className="min-w-0 flex-1">
-                <p className="font-mono text-xs text-slate-600">{soc.label}</p>
-                <p className="relative mt-1 block truncate font-display text-base sm:text-lg font-bold text-slate-900 group-hover:text-[#2563eb] transition-colors">
-                  <span>{soc.handle}</span>
+              <div className="flex min-w-0 flex-1 items-center gap-3.5">
+                <SocialLogo label={soc.label} />
+                <p className="relative truncate font-display text-base sm:text-lg font-bold text-slate-900 group-hover:text-[#2563eb] transition-colors">
+                  <span>{soc.label}</span>
                   <span
                     aria-hidden="true"
                     className="absolute bottom-0 left-0 h-[1.5px] w-full origin-left scale-x-0 bg-[#059669] transition-transform duration-300 group-hover:scale-x-100"

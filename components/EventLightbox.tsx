@@ -127,7 +127,7 @@ function EventLightboxDialog({
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.98 }}
           transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-          className="relative flex max-h-[60vh] sm:max-h-[66vh] w-full max-w-5xl items-center justify-center overflow-hidden rounded-2xl border border-white/15 bg-slate-950 shadow-2xl"
+          className="relative flex h-[56vh] sm:h-[64vh] w-full max-w-5xl items-center justify-center overflow-hidden rounded-2xl border border-white/15 bg-slate-950 shadow-2xl"
         >
           <ResilientImage
             src={photos[safeIndex]}
@@ -135,7 +135,8 @@ function EventLightboxDialog({
             title={event.title}
             loading="eager"
             controls
-            className="max-h-[60vh] sm:max-h-[66vh] w-auto max-w-full object-contain"
+            sizes="(max-width: 768px) 95vw, 1024px"
+            className="max-h-full max-w-full object-contain"
           />
         </motion.div>
 
@@ -176,7 +177,7 @@ function EventLightboxDialog({
                   type="button"
                   onClick={() => setPhotoIndex(idx)}
                   aria-label={`View photo ${idx + 1}`}
-                  className={`h-14 w-20 shrink-0 overflow-hidden rounded-lg border transition-all cursor-pointer ${
+                  className={`relative h-14 w-20 shrink-0 overflow-hidden rounded-lg border transition-all cursor-pointer ${
                     idx === safeIndex
                       ? 'border-[#34d399] ring-1 ring-[#34d399]'
                       : 'border-white/15 opacity-55 hover:opacity-100'
@@ -185,7 +186,8 @@ function EventLightboxDialog({
                   <ResilientImage
                     src={src}
                     alt={`${event.title} thumbnail ${idx + 1}`}
-                    className="h-full w-full object-cover"
+                    sizes="96px"
+                    className="object-cover"
                   />
                 </button>
               ))}

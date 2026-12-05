@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -197,6 +198,7 @@ function ProjectCard({
               src={project.previewImage}
               alt={`${project.name} repository preview`}
               title={project.name}
+              sizes="(max-width: 768px) 92vw, (max-width: 1024px) 46vw, 400px"
               className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
             />
             <div
@@ -390,9 +392,11 @@ function ProjectCard({
 export default function ProjectsSection({
   initialProjects,
   initialSource,
+  isStandalonePage = false,
 }: {
   initialProjects: ProjectItem[];
   initialSource: 'github' | 'fallback';
+  isStandalonePage?: boolean;
 }) {
   const reducedMotion = usePrefersReducedMotion();
   const gridRef = useRef<HTMLDivElement>(null);
@@ -460,7 +464,7 @@ export default function ProjectsSection({
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-3">
             <p className="font-mono text-xs tracking-wider text-[#2563eb] font-medium">
-              04 — 制作 · Projects
+              04 · Featured Projects
             </p>
             <MaskedHeading
               lines={['Selected repositories', 'from @izzytech254.']}
@@ -469,21 +473,33 @@ export default function ProjectsSection({
           </div>
 
           <div className="flex flex-col sm:items-end gap-2">
-            <a
-              href="https://github.com/Izzytech254"
-              target="_blank"
-              rel="me noopener noreferrer"
-              aria-label="Israel Nicodemus (@izzytech254) on GitHub"
-              data-cursor="pointer"
-              className="group relative inline-flex items-center gap-1.5 font-mono text-xs text-slate-900 hover:text-[#2563eb] py-1 transition-colors"
-            >
-              <span>github.com/Izzytech254</span>
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-              <span
-                aria-hidden="true"
-                className="absolute bottom-0 left-0 h-[1.5px] w-full origin-left scale-x-0 bg-[#2563eb] transition-transform duration-300 group-hover:scale-x-100"
-              />
-            </a>
+            <div className="flex flex-wrap items-center gap-5">
+              {!isStandalonePage ? (
+                <Link
+                  href="/projects"
+                  data-cursor="pointer"
+                  className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[#2563eb] hover:text-[#059669] py-1 transition-colors"
+                >
+                  <span>Dedicated Projects Page</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              ) : null}
+              <a
+                href="https://github.com/Izzytech254"
+                target="_blank"
+                rel="me noopener noreferrer"
+                aria-label="Israel Nicodemus (@izzytech254) on GitHub"
+                data-cursor="pointer"
+                className="group relative inline-flex items-center gap-1.5 font-mono text-xs text-slate-900 hover:text-[#2563eb] py-1 transition-colors"
+              >
+                <span>github.com/Izzytech254</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                <span
+                  aria-hidden="true"
+                  className="absolute bottom-0 left-0 h-[1.5px] w-full origin-left scale-x-0 bg-[#2563eb] transition-transform duration-300 group-hover:scale-x-100"
+                />
+              </a>
+            </div>
             <span className="font-mono text-[11px] text-slate-500">
               {source === 'github'
                 ? 'Synced live from GitHub API'

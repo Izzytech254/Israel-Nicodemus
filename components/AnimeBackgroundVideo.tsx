@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import { PORTFOLIO_DATA } from '@/data/portfolio';
 import { usePrefersReducedMotion } from '@/hooks/useReducedMotion';
 
@@ -11,8 +12,25 @@ export default function AnimeBackgroundVideo() {
 
   useEffect(() => {
     if (reducedMotion) return;
-    const timer = window.setTimeout(() => setMountVideo(true), 250);
-    return () => window.clearTimeout(timer);
+
+    let cancelled = false;
+    const schedule = () => {
+      if (!cancelled) setMountVideo(true);
+    };
+
+    if (typeof window.requestIdleCallback === 'function') {
+      const idleId = window.requestIdleCallback(schedule, { timeout: 2200 });
+      return () => {
+        cancelled = true;
+        window.cancelIdleCallback(idleId);
+      };
+    }
+
+    const timer = window.setTimeout(schedule, 1600);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
   }, [reducedMotion]);
 
   return (
@@ -21,13 +39,15 @@ export default function AnimeBackgroundVideo() {
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-white"
     >
       {reducedMotion || videoFailed || !mountVideo ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <Image
           src={PORTFOLIO_DATA.backgroundVideo.poster}
           alt=""
-          decoding="async"
+          fill
+          sizes="100vw"
+          quality={60}
+          loading="lazy"
           referrerPolicy="no-referrer"
-          className="h-full w-full object-cover opacity-20 saturate-125"
+          className="object-cover opacity-15 saturate-110"
         />
       ) : (
         <video
@@ -35,17 +55,17 @@ export default function AnimeBackgroundVideo() {
           loop
           muted
           playsInline
-          preload="metadata"
+          preload="none"
           poster={PORTFOLIO_DATA.backgroundVideo.poster}
           onError={() => setVideoFailed(true)}
-          className="h-full w-full object-cover opacity-35 saturate-125"
+          className="h-full w-full object-cover opacity-30 saturate-120"
         >
           <source src={PORTFOLIO_DATA.backgroundVideo.src} type="video/mp4" />
         </video>
       )}
 
       {/* Calibrated light-canvas veil preserving WCAG >= 4.5:1 dark text contrast */}
-      <div className="absolute inset-0 bg-gradient-to-b from-white/75 via-white/70 to-white/82" />
+      <div className="absolute inset-0 bg-gradient-to-b from-white/80 via-white/75 to-white/86" />
     </div>
   );
 }

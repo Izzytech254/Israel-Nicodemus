@@ -1,0 +1,51 @@
+{
+  "entities": {
+    "PortfolioMetric": {
+      "title": "PortfolioMetric",
+      "description": "Public aggregate interaction counter for the portfolio (for example, hero likes count).",
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "integer",
+          "description": "Total persisted like count (non-negative integer)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the metric was last updated."
+        }
+      },
+      "required": ["count", "updatedAt"]
+    },
+    "PortfolioLike": {
+      "title": "PortfolioLike",
+      "description": "Per-browser anonymous like marker preventing duplicate increments from the same visitor.",
+      "type": "object",
+      "properties": {
+        "visitorId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Pseudonymous client-generated visitor identifier stored in localStorage."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the visitor liked the portfolio."
+        }
+      },
+      "required": ["visitorId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/portfolioMetrics/{metricId}": {
+      "schema": { "$ref": "#/entities/PortfolioMetric" },
+      "description": "Public aggregate metrics documents (e.g., /portfolioMetrics/hero)."
+    },
+    "/portfolioLikes/{visitorId}": {
+      "schema": { "$ref": "#/entities/PortfolioLike" },
+      "description": "Per-visitor anonymous like markers keyed by pseudonymous visitorId."
+    }
+  }
+}

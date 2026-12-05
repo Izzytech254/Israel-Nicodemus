@@ -15,7 +15,6 @@ import HeroSection from './HeroSection';
 import JourneySection from './JourneySection';
 import MarqueeBand from './MarqueeBand';
 import Navbar from './Navbar';
-import PageLoader from './PageLoader';
 import ProjectsSection from './ProjectsSection';
 import SkillsSection from './SkillsSection';
 import SmoothScrollProvider from './SmoothScrollProvider';
@@ -30,15 +29,10 @@ export default function PortfolioApp({
   initialProjects,
   initialProjectSource,
 }: PortfolioAppProps) {
-  const [loaderDone, setLoaderDone] = useState(false);
   const [activeSelection, setActiveSelection] = useState<{
     event: EventItem;
     initialPhotoIndex: number;
   } | null>(null);
-
-  const handleLoaderComplete = useCallback(() => {
-    setLoaderDone(true);
-  }, []);
 
   const handleSelectEvent = useCallback((event: EventItem, initialPhotoIndex = 0) => {
     setActiveSelection({ event, initialPhotoIndex });
@@ -48,12 +42,11 @@ export default function PortfolioApp({
     <SmoothScrollProvider isModalOpen={Boolean(activeSelection)}>
       <AnimeBackgroundVideo />
       <FilmGrainAndCursor />
-      <PageLoader onComplete={handleLoaderComplete} />
       <Navbar />
       <AmbientAudioPlayer pauseForMedia={Boolean(activeSelection?.event.video)} />
 
       <main className="relative z-10 bg-transparent">
-        <HeroSection loaderDone={loaderDone} />
+        <HeroSection />
         <AboutSection />
         <MarqueeBand onSelectEvent={handleSelectEvent} />
         <StatsSection />

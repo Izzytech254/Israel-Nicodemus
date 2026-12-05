@@ -20,8 +20,11 @@ export default function MarqueeBand({ onSelectEvent }: MarqueeBandProps) {
 
   const [pauseRows, setPauseRows] = useState(false);
 
-  const firstHalf = PORTFOLIO_DATA.events.slice(0, 6);
-  const secondHalf = PORTFOLIO_DATA.events.slice(6, 12);
+  const row1Items = PORTFOLIO_DATA.events;
+  const row2Items = [
+    ...PORTFOLIO_DATA.events.slice(3),
+    ...PORTFOLIO_DATA.events.slice(0, 3),
+  ];
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -144,27 +147,31 @@ export default function MarqueeBand({ onSelectEvent }: MarqueeBandProps) {
             ref={row1Ref}
             className="flex w-max items-stretch gap-4 will-change-transform"
           >
-            {[...firstHalf, ...firstHalf].map((evt, idx) => (
+            {[...row1Items, ...row1Items].map((evt, idx) => (
               <button
                 key={`r1-${evt.id}-${idx}`}
                 type="button"
                 onClick={() => onSelectEvent(evt)}
                 data-cursor="view"
-                className="group relative h-44 sm:h-52 w-72 sm:w-80 shrink-0 overflow-hidden text-left cursor-pointer"
+                className="group flex w-72 sm:w-80 shrink-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white text-left cursor-pointer transition-colors hover:border-[#2563eb]"
               >
-                <ResilientImage
-                  src={evt.video ?? evt.coverImage}
-                  alt={evt.title}
-                  title={evt.title}
-                  className="h-full w-full bg-slate-950 object-contain transition-transform duration-500 group-hover:scale-105"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/10 to-transparent"
-                />
-                <div className="absolute bottom-3 left-3.5 right-3.5">
-                  <p className="font-mono text-[11px] text-[#34d399]">{evt.date}</p>
-                  <p className="truncate font-display text-sm font-bold text-white">
+                <div className="h-48 sm:h-56 w-full bg-slate-100/85 p-2">
+                  <div className="relative h-full w-full overflow-hidden">
+                    <ResilientImage
+                      src={evt.video ?? evt.coverImage}
+                      alt={evt.title}
+                      title={evt.title}
+                      quality={90}
+                      sizes="(max-width: 640px) 288px, 320px"
+                      className="h-full w-full object-contain object-center transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                  </div>
+                </div>
+                <div className="border-t border-slate-200/80 bg-white px-3.5 py-2.5">
+                  <p className="font-mono text-[11px] font-medium text-[#059669]">
+                    {evt.date}
+                  </p>
+                  <p className="truncate font-display text-sm font-bold text-slate-900 group-hover:text-[#2563eb] transition-colors">
                     {evt.title}
                   </p>
                 </div>
@@ -178,27 +185,31 @@ export default function MarqueeBand({ onSelectEvent }: MarqueeBandProps) {
             ref={row2Ref}
             className="flex w-max items-stretch gap-4 will-change-transform"
           >
-            {[...secondHalf, ...secondHalf].map((evt, idx) => (
+            {[...row2Items, ...row2Items].map((evt, idx) => (
               <button
                 key={`r2-${evt.id}-${idx}`}
                 type="button"
                 onClick={() => onSelectEvent(evt)}
                 data-cursor="view"
-                className="group relative h-44 sm:h-52 w-72 sm:w-80 shrink-0 overflow-hidden text-left cursor-pointer"
+                className="group flex w-72 sm:w-80 shrink-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white text-left cursor-pointer transition-colors hover:border-[#2563eb]"
               >
-                <ResilientImage
-                  src={evt.video ?? evt.coverImage}
-                  alt={evt.title}
-                  title={evt.title}
-                  className="h-full w-full bg-slate-950 object-contain transition-transform duration-500 group-hover:scale-105"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/10 to-transparent"
-                />
-                <div className="absolute bottom-3 left-3.5 right-3.5">
-                  <p className="font-mono text-[11px] text-[#60a5fa]">{evt.place}</p>
-                  <p className="truncate font-display text-sm font-bold text-white">
+                <div className="h-48 sm:h-56 w-full bg-slate-100/85 p-2">
+                  <div className="relative h-full w-full overflow-hidden">
+                    <ResilientImage
+                      src={evt.video ?? evt.coverImage}
+                      alt={evt.title}
+                      title={evt.title}
+                      quality={90}
+                      sizes="(max-width: 640px) 288px, 320px"
+                      className="h-full w-full object-contain object-center transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                  </div>
+                </div>
+                <div className="border-t border-slate-200/80 bg-white px-3.5 py-2.5">
+                  <p className="font-mono text-[11px] font-medium text-[#2563eb]">
+                    {evt.place}
+                  </p>
+                  <p className="truncate font-display text-sm font-bold text-slate-900 group-hover:text-[#2563eb] transition-colors">
                     {evt.title}
                   </p>
                 </div>

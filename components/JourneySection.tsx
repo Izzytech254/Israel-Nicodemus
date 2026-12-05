@@ -55,24 +55,6 @@ export default function JourneySection() {
             },
           }
         );
-
-        const img = item.querySelector<HTMLElement>('.journey-img');
-        if (img) {
-          gsap.fromTo(
-            img,
-            { yPercent: -8 },
-            {
-              yPercent: 8,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: item,
-                start: 'top bottom',
-                end: 'bottom top',
-                scrub: true,
-              },
-            }
-          );
-        }
       });
     }, containerRef);
 
@@ -140,7 +122,7 @@ export default function JourneySection() {
                     </p>
                   </div>
 
-                  {/* Borderless Parallax Image */}
+                  {/* Uncropped Milestone Media Frame */}
                   <div
                     className={`min-w-0 ${
                       isLeft ? 'md:pl-8 lg:pl-10' : 'md:order-1 md:pr-8 lg:pr-10'
@@ -148,14 +130,16 @@ export default function JourneySection() {
                   >
                     <div
                       data-cursor="view"
-                      className="relative h-64 sm:h-72 lg:h-80 w-full overflow-hidden bg-slate-100/70"
+                      className="h-72 sm:h-80 lg:h-[22rem] w-full overflow-hidden rounded-xl border border-slate-200/90 bg-slate-100/80 p-2.5 sm:p-3"
                     >
-                      <div className="journey-img h-[112%] w-full -mt-[6%] will-change-transform">
+                      <div className="journey-img relative h-full w-full">
                         <ResilientImage
                           src={ms.image}
                           alt={ms.title}
                           title={ms.title}
-                          className="h-full w-full object-contain"
+                          quality={95}
+                          sizes="(max-width: 768px) 92vw, 44vw"
+                          className="h-full w-full object-contain object-center"
                         />
                       </div>
                     </div>
